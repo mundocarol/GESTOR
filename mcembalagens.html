@@ -1527,6 +1527,152 @@
             text-align: center;
         }
 
+        /* GARANTIR QUE O INPUT DE BUSCA FUNCIONE */
+#buscaProdutoManual {
+    background: white !important;
+    color: #333 !important;
+    pointer-events: auto !important;
+    cursor: text !important;
+    z-index: 100 !important;
+    position: relative !important;
+}
+
+#buscaProdutoManual:focus {
+    border-color: var(--primary-blue) !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(26, 58, 92, 0.1) !important;
+}
+
+/* ESTILO PARA OS PRODUTOS NA LISTA */
+.produto-item {
+    cursor: pointer !important;
+    user-select: none !important;
+}
+
+.produto-item:hover {
+    background: #e8f4fd !important;
+}
+
+/* GARANTIR QUE O MODAL NÃO BLOQUEIE O INPUT */
+.modal-overlay.open {
+    z-index: 9998 !important;
+}
+
+#modalPedidoManual {
+    z-index: 9999 !important;
+}
+
+#modalPedidoManual input,
+#modalPedidoManual select,
+#modalPedidoManual textarea {
+    pointer-events: auto !important;
+}
+
+/* CORRIGIR Z-INDEX DOS MODAIS */
+.modal-overlay {
+    z-index: 9998 !important;
+}
+
+#modalPedidoManual {
+    z-index: 9999 !important;
+}
+
+#modalAdicionarProdutoManual {
+    z-index: 10000 !important;
+}
+
+#modalAdicionarProdutoManual .modal {
+    z-index: 10001 !important;
+}
+
+/* GARANTIR QUE O INPUT DE BUSCA FUNCIONE */
+#buscaProdutoManual {
+    background: white !important;
+    color: #333 !important;
+    pointer-events: auto !important;
+    cursor: text !important;
+    z-index: 100 !important;
+    position: relative !important;
+}
+
+#buscaProdutoManual:focus {
+    border-color: var(--primary-blue) !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(26, 58, 92, 0.1) !important;
+}
+
+.produto-item {
+    cursor: pointer !important;
+    user-select: none !important;
+}
+
+.produto-item:hover {
+    background: #e8f4fd !important;
+}
+
+
+/* CORRIGIR Z-INDEX DOS MODAIS - PDV */
+#modalVisualizacaoPedido {
+    z-index: 10050 !important;
+}
+
+#modalVisualizacaoPedido .modal {
+    z-index: 10051 !important;
+}
+
+#modalPedidoManual {
+    z-index: 9999 !important;
+}
+
+#modalPedidoManual .modal {
+    z-index: 10000 !important;
+}
+
+#modalAdicionarProdutoManual {
+    z-index: 10010 !important;
+}
+
+#modalAdicionarProdutoManual .modal {
+    z-index: 10011 !important;
+}
+
+/* GARANTIR QUE O OVERLAY FIQUE CORRETO */
+.modal-overlay {
+    z-index: 9998 !important;
+}
+
+.modal-overlay.open {
+    display: flex !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    background: rgba(0,0,0,0.5) !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 20px !important;
+}
+
+/* MODAL DE VISUALIZAÇÃO ESPECÍFICO */
+#modalVisualizacaoPedido.open {
+    z-index: 10050 !important;
+    display: flex !important;
+}
+
+#modalVisualizacaoPedido .modal {
+    position: relative !important;
+    z-index: 10051 !important;
+    max-width: 900px !important;
+    width: 95% !important;
+    max-height: 90vh !important;
+    overflow-y: auto !important;
+    background: white !important;
+    border-radius: 10px !important;
+    padding: 25px !important;
+}
+
+
     </style>
 </head>
 <body>
@@ -1965,65 +2111,87 @@
     </div>
 </div>
 
-<!-- MODAL PEDIDO MANUAL -->
+<!-- MODAL PEDIDO MANUAL - ESTILO PDV COM QUANTIDADE PERSONALIZADA -->
 <div class="modal-overlay" id="modalPedidoManual">
-    <div class="modal">
-        <div class="modal-header">
-            <h2><i class="fas fa-hand-holding"></i> Pedido Manual</h2>
+    <div class="modal" style="max-width:1200px;padding:15px;max-height:95vh;height:95vh;display:flex;flex-direction:column;">
+        <div class="modal-header" style="flex-shrink:0;">
+            <h2><i class="fas fa-shopping-cart"></i> PDV - Pedido Manual</h2>
             <button class="modal-close" onclick="fecharModal('modalPedidoManual')">&times;</button>
         </div>
-        <div id="pedidoManualContent">
-            <div class="form-group">
-                <label>🔍 Buscar Produto</label>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <input type="text" id="buscaProdutoManual" placeholder="Digite o nome ou código do produto..." 
-                           style="flex:1;min-width:180px;padding:8px 12px;border:2px solid #ddd;border-radius:6px;font-size:13px;"
-                           oninput="filtrarProdutosManual()">
-                    <select id="filtroCategoriaManual" style="padding:8px 12px;border:2px solid #ddd;border-radius:6px;font-size:13px;background:white;min-width:130px;" onchange="filtrarProdutosManual()">
+        
+        <div style="display:grid;grid-template-columns:1fr 380px;gap:15px;flex:1;min-height:0;height:100%;">
+            
+            <!-- COLUNA ESQUERDA - LISTA DE PRODUTOS -->
+            <div style="display:flex;flex-direction:column;gap:8px;min-height:0;height:100%;">
+                <!-- Barra de busca -->
+                <div style="display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0;">
+                    <div style="flex:1;min-width:150px;position:relative;">
+                        <i class="fas fa-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#999;"></i>
+                        <input type="text" id="buscaProdutoManual" placeholder="🔍 Digite para buscar produto..." 
+       style="width:100%;padding:10px 10px 10px 36px;border:2px solid #ddd;border-radius:6px;font-size:14px;"
+       oninput="filtrarProdutosManual()">
+                    </div>
+                    <select id="filtroCategoriaManual" style="padding:10px 12px;border:2px solid #ddd;border-radius:6px;font-size:13px;background:white;min-width:130px;" onchange="filtrarProdutosManual()">
                         <option value="">Todas categorias</option>
                     </select>
+                    <span id="totalProdutosEncontrados" style="font-size:12px;color:#888;display:flex;align-items:center;padding:0 10px;background:#f5f5f5;border-radius:4px;white-space:nowrap;">0 produtos</span>
                 </div>
-            </div>
-
-            <div class="produto-lista-container">
-                <div id="listaProdutosManual">
-                    <div style="text-align:center;padding:15px;color:#999;">
-                        <i class="fas fa-spinner fa-spin"></i> Carregando produtos...
-                    </div>
-                </div>
-            </div>
-
-            <div style="border-top:2px solid #eee;padding-top:12px;margin-top:8px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
-                    <h4 style="color:var(--primary-blue);font-size:14px;"><i class="fas fa-shopping-cart"></i> Itens do Pedido</h4>
-                    <div style="display:flex;gap:12px;align-items:center;">
-                        <span id="totalItensManual" style="font-size:12px;color:#888;">0 itens</span>
-                        <span id="totalManual" style="font-weight:700;color:var(--primary-blue);font-size:15px;">R$ 0,00</span>
-                    </div>
-                </div>
-                <div id="carrinhoManual" style="max-height:180px;overflow-y:auto;border:1px solid #eee;border-radius:6px;padding:8px;background:white;min-height:50px;">
-                    <div style="text-align:center;padding:12px;color:#999;font-size:12px;">
-                        Nenhum item adicionado
+                
+                <!-- Lista de produtos -->
+                <div id="listaProdutosManual" style="flex:1;overflow-y:auto;border:2px solid #e0e0e0;border-radius:6px;padding:4px;background:#fafafa;min-height:200px;">
+                    <div style="text-align:center;padding:40px;color:#999;font-size:14px;">
+                        <i class="fas fa-spinner fa-spin" style="font-size:28px;display:block;margin-bottom:10px;"></i>
+                        Carregando produtos...
                     </div>
                 </div>
                 
-                <div class="form-group" style="margin-top:10px;">
-                    <label style="font-size:13px;font-weight:700;color:var(--primary-blue);">
-                        <i class="fas fa-sticky-note"></i> OBSERVAÇÕES DO PEDIDO (interno)
-                    </label>
-                    <textarea id="visObs" rows="2" placeholder="Informações internas sobre o pedido..." style="font-size:13px;width:100%;padding:8px 12px;border:2px solid #ddd;border-radius:6px;resize:vertical;"></textarea>
+                <!-- Rodapé da lista -->
+                <div style="font-size:11px;color:#888;padding:6px 10px;background:#f5f5f5;border-radius:4px;display:flex;justify-content:space-between;flex-shrink:0;">
+                    <span id="produtosCount">0 produtos</span>
+                    <span>Clique no produto para adicionar</span>
+                </div>
+            </div>
+            
+            <!-- COLUNA DIREITA - CARRINHO -->
+            <div style="display:flex;flex-direction:column;gap:8px;border-left:2px solid #e0e0e0;padding-left:15px;min-height:0;height:100%;">
+                
+                <!-- Cabeçalho do carrinho -->
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:2px solid var(--primary-blue);flex-shrink:0;">
+                    <h4 style="color:var(--primary-blue);font-size:15px;margin:0;">
+                        <i class="fas fa-shopping-cart"></i> Carrinho
+                    </h4>
+                    <div style="display:flex;gap:12px;align-items:center;font-size:13px;">
+                        <span id="totalItensManual" style="color:#888;">0 itens</span>
+                        <span id="totalManual" style="font-weight:700;color:var(--primary-blue);font-size:18px;">R$ 0,00</span>
+                    </div>
                 </div>
                 
-                <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
-                    <button onclick="limparCarrinhoManual()" class="btn-sm" style="background:#e74c3c;color:white;padding:8px 14px;">
-                        <i class="fas fa-trash"></i> Limpar
-                    </button>
-                    <button onclick="visualizarPedidoManual()" class="btn-sm btn-view" style="padding:8px 16px;font-weight:600;">
-                        <i class="fas fa-eye"></i> Visualizar
-                    </button>
-                    <button onclick="finalizarPedidoManual()" class="btn-sm btn-success" style="padding:8px 16px;font-weight:600;">
-                        <i class="fas fa-save"></i> Salvar Pedido
-                    </button>
+                <!-- Lista do carrinho -->
+                <div id="carrinhoManual" style="flex:1;overflow-y:auto;border:2px solid #eee;border-radius:6px;padding:8px;background:white;min-height:150px;">
+                    <div style="text-align:center;padding:40px 10px;color:#ccc;font-size:14px;">
+                        <i class="fas fa-plus-circle" style="font-size:36px;display:block;margin-bottom:10px;color:#ddd;"></i>
+                        Clique em um produto para adicionar
+                    </div>
+                </div>
+                
+                <!-- Observações e ações -->
+                <div style="border-top:2px solid #eee;padding-top:10px;flex-shrink:0;">
+                    <div class="form-group" style="margin-bottom:8px;">
+                        <label style="font-size:11px;font-weight:600;color:#666;">📝 Observações do pedido</label>
+                        <textarea id="visObs" rows="2" placeholder="Informações internas..." style="font-size:12px;width:100%;padding:6px 10px;border:2px solid #ddd;border-radius:4px;resize:vertical;min-height:36px;"></textarea>
+                    </div>
+                    
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+                        <button onclick="limparCarrinhoManual()" class="btn-sm" style="background:#e74c3c;color:white;padding:10px 8px;font-weight:600;font-size:13px;border-radius:6px;border:none;cursor:pointer;transition:all 0.3s;">
+                            <i class="fas fa-trash"></i> Limpar
+                        </button>
+                        <button onclick="visualizarPedidoManual()" class="btn-sm btn-view" style="background:#6c5ce7;color:white;padding:10px 8px;font-weight:600;font-size:13px;border-radius:6px;border:none;cursor:pointer;transition:all 0.3s;">
+                            <i class="fas fa-eye"></i> Ver
+                        </button>
+                        <button onclick="finalizarPedidoManual()" class="btn-sm btn-success" style="background:#27ae60;color:white;padding:10px 8px;font-weight:600;font-size:13px;border-radius:6px;border:none;cursor:pointer;transition:all 0.3s;">
+                            <i class="fas fa-save"></i> Salvar
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -4837,20 +5005,48 @@ async function cancelarPedido(id) {
 }
 
 // ============================================================
-// PEDIDO MANUAL
+// ABRIR PEDIDO MANUAL - ESTILO PDV
 // ============================================================
 function abrirPedidoManual() {
+    console.log('🔄 Abrindo PDV...');
+    
     carrinhoManual = [];
     idCounter = 0;
-    document.getElementById('carrinhoManual').innerHTML = `
-        <div style="text-align:center;padding:12px;color:#999;font-size:12px;">
-            Nenhum item adicionado
-        </div>
-    `;
+    
+    // Limpa o carrinho
+    const carrinhoContainer = document.getElementById('carrinhoManual');
+    if (carrinhoContainer) {
+        carrinhoContainer.innerHTML = `
+            <div style="text-align:center;padding:40px 10px;color:#ccc;font-size:14px;">
+                <i class="fas fa-plus-circle" style="font-size:36px;display:block;margin-bottom:10px;color:#ddd;"></i>
+                Clique em um produto para adicionar
+            </div>
+        `;
+    }
+    
+    // Reseta totais
     document.getElementById('totalManual').textContent = 'R$ 0,00';
     document.getElementById('totalItensManual').textContent = '0 itens';
+    
+    // Limpa observações
+    const visObs = document.getElementById('visObs');
+    if (visObs) visObs.value = '';
+    
+    // Abre o modal
     document.getElementById('modalPedidoManual').classList.add('open');
+    
+    // Carrega os produtos
     carregarProdutosManual();
+    
+    // Foca na busca após abrir o modal
+    setTimeout(() => {
+        const buscaInput = document.getElementById('buscaProdutoManual');
+        if (buscaInput) {
+            buscaInput.value = '';
+            buscaInput.focus();
+            console.log('🔍 Foco na busca!');
+        }
+    }, 400);
 }
 
 function carregarProdutosManual() {
@@ -4877,69 +5073,486 @@ function carregarProdutosManual() {
     filtrarProdutosManual();
 }
 
+// ============================================================
+// FILTRAR PRODUTOS MANUAL - BUSCA EM TEMPO REAL (CORRIGIDA)
+// ============================================================
 function filtrarProdutosManual() {
+    console.log('🔍 Filtrando produtos...');
+    
     const container = document.getElementById('listaProdutosManual');
-    const busca = document.getElementById('buscaProdutoManual')?.value?.toLowerCase() || '';
-    const categoria = document.getElementById('filtroCategoriaManual')?.value || '';
+    const buscaInput = document.getElementById('buscaProdutoManual');
+    const categoriaSelect = document.getElementById('filtroCategoriaManual');
+    const countEl = document.getElementById('totalProdutosEncontrados');
+    const produtosCount = document.getElementById('produtosCount');
     
-    let produtos = dados.produtos;
+    if (!container) {
+        console.warn('⚠️ Container listaProdutosManual não encontrado');
+        return;
+    }
     
+    // Pega os valores com segurança
+    const busca = buscaInput ? buscaInput.value.toLowerCase().trim() : '';
+    const categoria = categoriaSelect ? categoriaSelect.value : '';
+    
+    console.log('📝 Busca:', busca || '(vazio)', '| Categoria:', categoria || 'todas');
+    
+    // Filtra produtos ativos
+    let produtos = dados.produtos.filter(p => p.produto_ativado === 'SIM');
+    
+    // FILTRO POR BUSCA (AUTOMÁTICO)
     if (busca) {
         produtos = produtos.filter(p => {
             const nome = (p.nome || '').toLowerCase();
-            const codigo = (p.codigo_produto || '').toLowerCase();
-            return nome.includes(busca) || codigo.includes(busca);
+            const codigo = String(p.codigo_produto || '').toLowerCase();
+            const descricao = (p.descricao || '').toLowerCase();
+            return nome.includes(busca) || codigo.includes(busca) || descricao.includes(busca);
         });
     }
     
+    // FILTRO POR CATEGORIA
     if (categoria) {
         produtos = produtos.filter(p => p.categoria === categoria);
     }
     
+    // ORDENA POR NOME
+    produtos.sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+    
+    console.log('📦 Produtos encontrados:', produtos.length);
+    
     if (produtos.length === 0) {
         container.innerHTML = `
-            <div style="text-align:center;padding:15px;color:#999;">
-                Nenhum produto encontrado
+            <div style="text-align:center;padding:40px 10px;color:#999;font-size:14px;">
+                <i class="fas fa-search" style="font-size:28px;display:block;margin-bottom:10px;color:#ddd;"></i>
+                ${busca ? `Nenhum produto encontrado para "<strong>${busca}</strong>"` : 'Nenhum produto disponível'}
             </div>
         `;
+        if (countEl) countEl.textContent = '0 produtos';
+        if (produtosCount) produtosCount.textContent = '0 produtos';
         return;
     }
+    
+    if (countEl) countEl.textContent = produtos.length + ' produtos';
+    if (produtosCount) produtosCount.textContent = produtos.length + ' produtos';
     
     container.innerHTML = produtos.map(p => {
         const estoque = parseInt(p.estoque) || 0;
         const podeVender = p.vender_zerado === 'SIM' || estoque > 0;
         const corEstoque = estoque === 0 ? '#e74c3c' : (estoque < 10 ? '#f39c12' : '#27ae60');
-        const qtds = p.quantidades ? p.quantidades.split(',').map(q => q.trim()) : ['1'];
+        const qtds = p.quantidades ? p.quantidades.split(',').map(q => q.trim()).filter(q => q) : ['1'];
         
-        const optionsHtml = `<option value="">Selecione</option>` + 
-            qtds.map(q => `<option value="${q}">${q} un</option>`).join('');
+        const primeiraQtd = qtds.length > 0 ? parseInt(qtds[0]) : 1;
+        
+        let precoUnitario = 0;
+        if (p.preco_venda) {
+            const parts = p.preco_venda.split(';');
+            for (const part of parts) {
+                const [qtd, preco] = part.trim().split(':');
+                if (parseInt(qtd) === primeiraQtd) {
+                    precoUnitario = parseFloat(preco) / primeiraQtd || 0;
+                    break;
+                }
+            }
+        }
+        
+        let statusBadge = '';
+        if (p.vender_zerado === 'SIM' && estoque === 0) {
+            statusBadge = '<span style="font-size:9px;background:#fff3cd;color:#856404;padding:1px 8px;border-radius:10px;font-weight:600;">🔨 Produção</span>';
+        } else if (estoque > 0 && estoque < 10) {
+            statusBadge = '<span style="font-size:9px;background:#fde8e8;color:#c62828;padding:1px 8px;border-radius:10px;font-weight:600;">⚠️ Baixo</span>';
+        }
         
         return `
-            <div class="produto-item" style="${!podeVender ? 'opacity:0.5;' : ''}">
-                <div class="info">
-                    <div class="nome">${p.nome || 'Sem nome'}</div>
-                    <div class="detalhes">
-                        Cód: ${p.codigo_produto || '---'} | Estoque: <span style="color:${corEstoque};font-weight:600;">${estoque}</span>
-                        ${p.vender_zerado === 'SIM' ? ' | 🔄 Vende zerado' : ''}
-                        ${p.prazo_producao > 0 ? ` | ⏱️ ${p.prazo_producao}dias` : ''}
+            <div class="produto-item" style="
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                padding:8px 12px;
+                border-bottom:1px solid #f0f0f0;
+                font-size:12px;
+                ${!podeVender ? 'opacity:0.5;' : ''}
+                cursor:pointer;
+                transition:all 0.2s;
+                border-radius:4px;
+            "
+            onclick="adicionarProdutoManual(${p.id})"
+            onmouseover="this.style.background='#e8f4fd'"
+            onmouseout="this.style.background='transparent'">
+                <div class="info" style="flex:1;min-width:0;">
+                    <div class="nome" style="font-weight:600;font-size:13px;color:#0d1b2a;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        ${p.nome || 'Sem nome'}
+                        ${statusBadge}
+                    </div>
+                    <div class="detalhes" style="font-size:10px;color:#888;display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;">
+                        <span>Cód: ${p.codigo_produto || '---'}</span>
+                        <span>Estoque: <span style="color:${corEstoque};font-weight:600;">${estoque}</span></span>
+                        ${p.vender_zerado === 'SIM' ? '<span style="color:#f39c12;">🔄 Vende zerado</span>' : ''}
+                        ${p.prazo_producao > 0 ? `<span style="color:#f39c12;">⏱️ ${p.prazo_producao}dias</span>` : ''}
                     </div>
                 </div>
-                <div class="acoes">
-                    <select onchange="adicionarSelectManual(${p.id}, this.value)" ${!podeVender ? 'disabled' : ''}>
-                        ${optionsHtml}
-                    </select>
-                    <input type="number" id="qtdCustom_${p.id}" placeholder="Qtd" min="1" 
-                           style="width:45px;" ${!podeVender ? 'disabled' : ''}>
-                    <input type="number" id="precoCustom_${p.id}" placeholder="Preço" step="0.01" min="0"
-                           style="width:60px;" class="preco-custom" ${!podeVender ? 'disabled' : ''}>
-                    <button onclick="adicionarQtdCustomManual(${p.id})" class="btn-sm btn-success" ${!podeVender ? 'disabled' : ''} style="padding:2px 6px;font-size:10px;">
-                        <i class="fas fa-plus"></i>
-                    </button>
+                <div style="text-align:right;flex-shrink:0;min-width:90px;padding-left:10px;">
+                    <div style="font-weight:700;color:var(--primary-blue);font-size:14px;">
+                        R$ ${precoUnitario.toFixed(2)}
+                    </div>
+                    <div style="font-size:9px;color:#888;">${primeiraQtd} un</div>
                 </div>
+                ${!podeVender ? '<span style="font-size:10px;color:#e74c3c;font-weight:600;margin-left:8px;">ESGOTADO</span>' : ''}
             </div>
         `;
     }).join('');
 }
+
+// ============================================================
+// ADICIONAR PRODUTO MANUAL - COM Z-INDEX CORRETO
+// ============================================================
+function adicionarProdutoManual(productId) {
+    const product = dados.produtos.find(p => parseInt(p.id) === productId);
+    if (!product) {
+        alert('Produto não encontrado!');
+        return;
+    }
+    
+    const estoque = parseInt(product.estoque) || 0;
+    const venderZerado = product.vender_zerado === 'SIM';
+    
+    if (!venderZerado && estoque <= 0) {
+        alert('⚠️ Produto sem estoque e não vende zerado.');
+        return;
+    }
+    
+    const qtds = product.quantidades ? product.quantidades.split(',').map(q => q.trim()).filter(q => q) : ['1'];
+    
+    let optionsHtml = qtds.map(q => `<option value="${q}">${q} un</option>`).join('');
+    optionsHtml += `<option value="personalizado">📝 Personalizado</option>`;
+    
+    let precoSugerido = 0;
+    const primeiraQtd = parseInt(qtds[0]) || 1;
+    if (product.preco_venda) {
+        const parts = product.preco_venda.split(';');
+        for (const part of parts) {
+            const [qtd, preco] = part.trim().split(':');
+            if (parseInt(qtd) === primeiraQtd) {
+                precoSugerido = parseFloat(preco) / primeiraQtd || 0;
+                break;
+            }
+        }
+    }
+    
+    // REMOVE MODAL ANTIGO SE EXISTIR
+    const modalAntigo = document.getElementById('modalAdicionarProdutoManual');
+    if (modalAntigo) modalAntigo.remove();
+    
+    const modal = document.createElement('div');
+    modal.id = 'modalAdicionarProdutoManual';
+    modal.className = 'modal-overlay open';
+    modal.style.cssText = `
+        display: flex !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        background: rgba(0,0,0,0.5) !important;
+        z-index: 10000 !important;
+        justify-content: center !important;
+        align-items: center !important;
+        padding: 20px !important;
+    `;
+    
+    modal.innerHTML = `
+        <div class="modal" style="
+            max-width:480px;
+            padding:25px;
+            background:white;
+            border-radius:10px;
+            position:relative;
+            z-index:10001;
+            max-height:90vh;
+            overflow-y:auto;
+            animation: slideUp 0.3s ease;
+            width:100%;
+        ">
+            <div class="modal-header" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #eee;padding-bottom:10px;">
+                <h2 style="font-size:17px;margin:0;">➕ Adicionar Produto</h2>
+                <button class="modal-close" onclick="fecharModalAdicionarProduto()" style="background:none;border:none;font-size:26px;cursor:pointer;color:#999;transition:all 0.3s;">&times;</button>
+            </div>
+            
+            <div style="margin-bottom:15px;">
+                <div style="font-weight:600;color:#0d1b2a;font-size:15px;margin-bottom:4px;">${product.nome}</div>
+                <div style="font-size:12px;color:#888;">Cód: ${product.codigo_produto || '---'} | Estoque: ${estoque}</div>
+                ${product.vender_zerado === 'SIM' ? '<div style="font-size:11px;color:#f39c12;margin-top:2px;">🔄 Produto vende zerado (estoque ilimitado para produção)</div>' : ''}
+            </div>
+            
+            <div class="form-group">
+                <label style="font-size:12px;font-weight:600;">Quantidade (unidades)</label>
+                <select id="qtdSelectManual" style="width:100%;padding:10px 12px;border:2px solid #ddd;border-radius:6px;font-size:14px;" onchange="toggleQtdPersonalizada()">
+                    ${optionsHtml}
+                </select>
+            </div>
+            
+            <div class="form-group" id="qtdPersonalizadaGroup" style="display:none;">
+                <label style="font-size:12px;font-weight:600;">Quantidade personalizada</label>
+                <input type="number" id="qtdPersonalizadaInput" min="1" value="1" 
+                       style="width:100%;padding:10px 12px;border:2px solid var(--primary-blue);border-radius:6px;font-size:14px;font-weight:600;">
+            </div>
+            
+            <div class="form-group">
+                <label style="font-size:12px;font-weight:600;">Preço Unitário (R$)</label>
+                <input type="number" id="precoUnitarioManual" step="0.01" min="0" 
+                       value="${precoSugerido.toFixed(2)}" 
+                       style="width:100%;padding:10px 12px;border:2px solid #ddd;border-radius:6px;font-size:14px;font-weight:600;color:var(--primary-blue);">
+                <small style="color:#888;font-size:11px;">🔧 Digite <strong>0,00</strong> para preço gratuito (valor zerado)</small>
+            </div>
+            
+            <div style="display:flex;gap:10px;margin-top:18px;">
+                <button onclick="fecharModalAdicionarProduto()" class="btn-cancel" style="flex:1;padding:12px;border-radius:6px;font-weight:600;border:none;background:#e0e0e0;color:#333;cursor:pointer;font-size:15px;">
+                    Cancelar
+                </button>
+                <button onclick="confirmarAdicionarProdutoManual(${product.id})" class="btn-save" style="flex:1;padding:12px;border-radius:6px;font-weight:600;border:none;background:#27ae60;color:white;cursor:pointer;font-size:15px;">
+                    <i class="fas fa-plus"></i> Adicionar
+                </button>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+}
+
+// ============================================================
+// FECHAR MODAL ADICIONAR PRODUTO
+// ============================================================
+function fecharModalAdicionarProduto() {
+    const modal = document.getElementById('modalAdicionarProdutoManual');
+    if (modal) modal.remove();
+}
+
+// ============================================================
+// ADICIONAR PRODUTO MANUAL - COM QUANTIDADE PERSONALIZADA E VALOR ZERO
+// ============================================================
+function adicionarProdutoManual(productId) {
+    const product = dados.produtos.find(p => parseInt(p.id) === productId);
+    if (!product) {
+        alert('Produto não encontrado!');
+        return;
+    }
+    
+    const estoque = parseInt(product.estoque) || 0;
+    const venderZerado = product.vender_zerado === 'SIM';
+    
+    if (!venderZerado && estoque <= 0) {
+        alert('⚠️ Produto sem estoque e não vende zerado.');
+        return;
+    }
+    
+    // ============================================================
+    // MOSTRA MODAL PARA ESCOLHER QUANTIDADE E PREÇO
+    // ============================================================
+    const qtds = product.quantidades ? product.quantidades.split(',').map(q => q.trim()).filter(q => q) : ['1'];
+    
+    let optionsHtml = qtds.map(q => `<option value="${q}">${q} un</option>`).join('');
+    
+    // Adiciona opção "Personalizado" no final
+    optionsHtml += `<option value="personalizado">📝 Personalizado</option>`;
+    
+    // Calcula preço sugerido
+    let precoSugerido = 0;
+    const primeiraQtd = parseInt(qtds[0]) || 1;
+    if (product.preco_venda) {
+        const parts = product.preco_venda.split(';');
+        for (const part of parts) {
+            const [qtd, preco] = part.trim().split(':');
+            if (parseInt(qtd) === primeiraQtd) {
+                precoSugerido = parseFloat(preco) / primeiraQtd || 0;
+                break;
+            }
+        }
+    }
+    
+    const modal = document.createElement('div');
+    modal.id = 'modalAdicionarProdutoManual';
+    modal.className = 'modal-overlay open';
+    modal.style.display = 'flex';
+    modal.style.zIndex = '9999';
+    
+    modal.innerHTML = `
+        <div class="modal" style="max-width:480px;padding:25px;">
+            <div class="modal-header" style="margin-bottom:12px;">
+                <h2 style="font-size:17px;">➕ Adicionar Produto</h2>
+                <button class="modal-close" onclick="fecharModalAdicionarProduto()">&times;</button>
+            </div>
+            
+            <div style="margin-bottom:15px;">
+                <div style="font-weight:600;color:#0d1b2a;font-size:15px;margin-bottom:4px;">${product.nome}</div>
+                <div style="font-size:12px;color:#888;">Cód: ${product.codigo_produto || '---'} | Estoque: ${estoque}</div>
+                ${product.vender_zerado === 'SIM' ? '<div style="font-size:11px;color:#f39c12;margin-top:2px;">🔄 Produto vende zerado (estoque ilimitado para produção)</div>' : ''}
+            </div>
+            
+            <div class="form-group">
+                <label style="font-size:12px;font-weight:600;">Quantidade (unidades)</label>
+                <select id="qtdSelectManual" style="width:100%;padding:10px 12px;border:2px solid #ddd;border-radius:6px;font-size:14px;" onchange="toggleQtdPersonalizada()">
+                    ${optionsHtml}
+                </select>
+            </div>
+            
+            <div class="form-group" id="qtdPersonalizadaGroup" style="display:none;">
+                <label style="font-size:12px;font-weight:600;">Quantidade personalizada</label>
+                <input type="number" id="qtdPersonalizadaInput" min="1" value="1" 
+                       style="width:100%;padding:10px 12px;border:2px solid var(--primary-blue);border-radius:6px;font-size:14px;font-weight:600;">
+            </div>
+            
+            <div class="form-group">
+                <label style="font-size:12px;font-weight:600;">Preço Unitário (R$)</label>
+                <input type="number" id="precoUnitarioManual" step="0.01" min="0" 
+                       value="${precoSugerido.toFixed(2)}" 
+                       style="width:100%;padding:10px 12px;border:2px solid #ddd;border-radius:6px;font-size:14px;font-weight:600;color:var(--primary-blue);">
+                <small style="color:#888;font-size:11px;">🔧 Digite <strong>0,00</strong> para preço gratuito (valor zerado)</small>
+            </div>
+            
+            <div style="display:flex;gap:10px;margin-top:18px;">
+                <button onclick="fecharModalAdicionarProduto()" class="btn-cancel" style="flex:1;padding:12px;border-radius:6px;font-weight:600;border:none;background:#e0e0e0;color:#333;cursor:pointer;font-size:15px;">
+                    Cancelar
+                </button>
+                <button onclick="confirmarAdicionarProdutoManual(${product.id})" class="btn-save" style="flex:1;padding:12px;border-radius:6px;font-weight:600;border:none;background:#27ae60;color:white;cursor:pointer;font-size:15px;">
+                    <i class="fas fa-plus"></i> Adicionar
+                </button>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+}
+
+// ============================================================
+// TOGGLE QUANTIDADE PERSONALIZADA
+// ============================================================
+function toggleQtdPersonalizada() {
+    const select = document.getElementById('qtdSelectManual');
+    const group = document.getElementById('qtdPersonalizadaGroup');
+    
+    if (select.value === 'personalizado') {
+        group.style.display = 'block';
+    } else {
+        group.style.display = 'none';
+    }
+}
+
+// ============================================================
+// FECHAR MODAL ADICIONAR PRODUTO
+// ============================================================
+function fecharModalAdicionarProduto() {
+    const modal = document.getElementById('modalAdicionarProdutoManual');
+    if (modal) modal.remove();
+}
+
+// ============================================================
+// CONFIRMAR ADICIONAR PRODUTO MANUAL - PERMITE VALOR ZERADO
+// ============================================================
+function confirmarAdicionarProdutoManual(productId) {
+    const product = dados.produtos.find(p => parseInt(p.id) === productId);
+    if (!product) {
+        alert('Produto não encontrado!');
+        return;
+    }
+    
+    const qtdSelect = document.getElementById('qtdSelectManual');
+    const precoInput = document.getElementById('precoUnitarioManual');
+    const qtdPersonalizadaInput = document.getElementById('qtdPersonalizadaInput');
+    
+    let quantidade;
+    
+    if (qtdSelect.value === 'personalizado') {
+        quantidade = parseInt(qtdPersonalizadaInput.value) || 1;
+        if (quantidade < 1) {
+            alert('⚠️ Digite uma quantidade válida (mínimo 1).');
+            return;
+        }
+    } else {
+        quantidade = parseInt(qtdSelect.value) || 1;
+    }
+    
+    const precoUnitario = parseFloat(precoInput.value) || 0;
+    
+    // 🔧 PERMITE VALOR ZERADO (0,00) - SEM VALIDAÇÃO!
+    // Só valida se for número válido
+    if (isNaN(precoUnitario) || precoUnitario < 0) {
+        alert('⚠️ Digite um valor válido (pode ser 0).');
+        return;
+    }
+    
+    // Verifica estoque (se não vender zerado)
+    const estoque = parseInt(product.estoque) || 0;
+    const venderZerado = product.vender_zerado === 'SIM';
+    
+    if (!venderZerado && quantidade > estoque) {
+        alert(`⚠️ Estoque insuficiente!\nDisponível: ${estoque} unidades\nSolicitado: ${quantidade} unidades`);
+        return;
+    }
+    
+    // ============================================================
+    // ADICIONA AO CARRINHO
+    // ============================================================
+    idCounter++;
+    carrinhoManual.push({
+        id: idCounter,
+        productId: productId,
+        nome: product.nome || 'Produto',
+        quantidade: quantidade,
+        precoUnitario: precoUnitario,
+        preco: precoUnitario * quantidade,
+        estoque: estoque,
+        vender_zerado: venderZerado,
+        isCustom: true,
+        prazoProducao: parseInt(product.prazo_producao) || 0,
+        qtdPersonalizada: qtdSelect.value === 'personalizado'
+    });
+    
+    fecharModalAdicionarProduto();
+    recalcularProducao();
+    atualizarCarrinhoManual();
+    
+    const msgPreco = precoUnitario === 0 ? ' (grátis)' : '';
+    mostrarNotificacao(`✅ ${quantidade}x "${product.nome}" adicionado${msgPreco}!`, 'success');
+}
+
+
+// ============================================================
+// CARREGAR PRODUTOS MANUAL
+// ============================================================
+function carregarProdutosManual() {
+    console.log('📦 Carregando produtos manual...');
+    
+    const container = document.getElementById('listaProdutosManual');
+    if (!container) {
+        console.warn('⚠️ Container listaProdutosManual não encontrado');
+        return;
+    }
+    
+    const produtos = dados.produtos.filter(p => p.produto_ativado === 'SIM');
+    
+    // Popula categorias
+    const selectCat = document.getElementById('filtroCategoriaManual');
+    if (selectCat) {
+        const categorias = [...new Set(produtos.map(p => p.categoria).filter(c => c))];
+        selectCat.innerHTML = `<option value="">Todas categorias</option>`;
+        categorias.sort().forEach(cat => {
+            selectCat.innerHTML += `<option value="${cat}">${cat}</option>`;
+        });
+    }
+    
+    if (produtos.length === 0) {
+        container.innerHTML = `
+            <div style="text-align:center;padding:30px;color:#999;font-size:13px;">
+                <i class="fas fa-box-open" style="font-size:24px;display:block;margin-bottom:8px;"></i>
+                Nenhum produto disponível
+            </div>
+        `;
+        return;
+    }
+    
+    // Chama o filtro para exibir os produtos
+    filtrarProdutosManual();
+}
+
+
 
 function adicionarSelectManual(productId, quantidade) {
     if (!quantidade) return;
@@ -5076,8 +5689,9 @@ function atualizarCarrinhoManual() {
     
     if (carrinhoManual.length === 0) {
         container.innerHTML = `
-            <div style="text-align:center;padding:12px;color:#999;font-size:12px;">
-                Nenhum item adicionado
+            <div style="text-align:center;padding:40px 10px;color:#ccc;font-size:14px;">
+                <i class="fas fa-plus-circle" style="font-size:36px;display:block;margin-bottom:10px;color:#ddd;"></i>
+                Clique em um produto para adicionar
             </div>
         `;
         document.getElementById('totalManual').textContent = 'R$ 0,00';
@@ -5089,20 +5703,24 @@ function atualizarCarrinhoManual() {
         total += item.preco || 0;
         totalItens += item.quantidade || 0;
         
-        const nomeExibicao = item.isCustom ? `${item.nome} (personalizado)` : item.nome;
+        const nomeExibicao = item.isCustom ? `${item.nome} ✏️` : item.nome;
         const isProducao = item.isProducao || false;
         const prazo = isProducao ? item.prazoProducao : 0;
         const statusLabel = isProducao ? `🔨 Produção ${prazo}d` : '✅ Disponível';
         const statusClass = isProducao ? 'badge-producao' : 'badge-disponivel';
         
+        // 🔧 MOSTRA "GRÁTIS" SE PREÇO FOR ZERADO
+        const precoExibicao = item.precoUnitario === 0 ? 'Grátis' : `R$ ${(item.precoUnitario || 0).toFixed(2)}/un`;
+        const corPreco = item.precoUnitario === 0 ? '#27ae60' : '#666';
+        
         return `
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 6px;border-bottom:1px solid #f0f0f0;font-size:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-bottom:1px solid #f0f0f0;font-size:12px;">
                 <div style="flex:1;min-width:0;">
-                    <span style="font-weight:600;">${nomeExibicao}</span>
-                    <span style="color:#888;font-size:11px;">x${item.quantidade}</span>
-                    <span style="color:#666;font-size:10px;">R$ ${(item.precoUnitario || 0).toFixed(2)}/un</span>
+                    <span style="font-weight:600;font-size:12px;">${nomeExibicao}</span>
+                    <span style="color:#888;font-size:11px;margin-left:4px;">x${item.quantidade}</span>
+                    <span style="color:${corPreco};font-size:10px;font-weight:600;">${precoExibicao}</span>
                     <span class="${statusClass}" style="font-size:8px;padding:1px 5px;border-radius:8px;margin-left:3px;">${statusLabel}</span>
-                    ${item.isCustom ? ' <span style="color:#6c5ce7;font-size:9px;">📝</span>' : ''}
+                    ${item.qtdPersonalizada ? ' <span style="color:#6c5ce7;font-size:9px;">📝</span>' : ''}
                 </div>
                 <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
                     <div class="carrinho-item-actions">
@@ -5113,13 +5731,14 @@ function atualizarCarrinhoManual() {
                             <i class="fas fa-times" style="font-size:10px;"></i>
                         </button>
                     </div>
-                    <span style="font-weight:600;color:var(--primary-blue);min-width:60px;text-align:right;font-size:12px;">R$ ${(item.preco || 0).toFixed(2)}</span>
+                    <span style="font-weight:600;color:var(--primary-blue);min-width:65px;text-align:right;font-size:13px;">${item.preco === 0 ? 'Grátis' : 'R$ ' + (item.preco || 0).toFixed(2)}</span>
                 </div>
             </div>
         `;
     }).join('');
     
-    document.getElementById('totalManual').textContent = `R$ ${total.toFixed(2)}`;
+    const totalFormatado = total === 0 ? 'R$ 0,00' : `R$ ${total.toFixed(2)}`;
+    document.getElementById('totalManual').textContent = totalFormatado;
     document.getElementById('totalItensManual').textContent = `${totalItens} itens`;
 }
 
@@ -5277,34 +5896,112 @@ function imprimirVisualizacaoPedido() {
     }, 1500);
 }
 
+
+// ============================================================
+// REINICIAR MODAL PDV
+// ============================================================
+function reiniciarModalPDV() {
+    // Reseta o carrinho
+    carrinhoManual = [];
+    idCounter = 0;
+    window._processandoPedidoManual = false;
+    
+    // Reseta o HTML do carrinho
+    const carrinhoContainer = document.getElementById('carrinhoManual');
+    if (carrinhoContainer) {
+        carrinhoContainer.innerHTML = `
+            <div style="text-align:center;padding:40px 10px;color:#ccc;font-size:14px;">
+                <i class="fas fa-plus-circle" style="font-size:36px;display:block;margin-bottom:10px;color:#ddd;"></i>
+                Clique em um produto para adicionar
+            </div>
+        `;
+    }
+    
+    // Reseta totais
+    document.getElementById('totalManual').textContent = 'R$ 0,00';
+    document.getElementById('totalItensManual').textContent = '0 itens';
+    
+    // Reseta busca
+    const buscaInput = document.getElementById('buscaProdutoManual');
+    if (buscaInput) {
+        buscaInput.value = '';
+        buscaInput.focus();
+    }
+    
+    // Reseta observações
+    const visObs = document.getElementById('visObs');
+    if (visObs) visObs.value = '';
+    
+    // Reabilita botões
+    const botoesSalvar = document.querySelectorAll('#modalPedidoManual .btn-success, #modalVisualizacaoPedido .btn-save');
+    botoesSalvar.forEach(btn => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save"></i> Salvar Pedido';
+        btn.style.opacity = '1';
+        btn.style.cursor = 'pointer';
+    });
+    
+    // Recarrega produtos
+    carregarProdutosManual();
+    
+    console.log('🔄 Modal PDV reiniciado!');
+}
+
 function salvarVisualizacaoPedido() {
     fecharModal('modalVisualizacaoPedido');
     finalizarPedidoManual();
 }
 
 // ============================================================
-// FINALIZAR PEDIDO MANUAL
+// FINALIZAR PEDIDO MANUAL - COM BLOQUEIO E LOADING
 // ============================================================
 async function finalizarPedidoManual() {
+    // 🔒 VERIFICA SE JÁ ESTÁ PROCESSANDO
+    if (window._processandoPedidoManual) {
+        mostrarNotificacao('⏳ Aguarde, já está processando o pedido...', 'warning');
+        return;
+    }
+    
     if (carrinhoManual.length === 0) {
         alert('⚠️ Adicione pelo menos um item ao pedido.');
         return;
     }
     
-    let clienteNome = document.getElementById('visClienteNome')?.value || 'Cliente não identificado';
+    // ============================================================
+    // PEGA OS DADOS DO CLIENTE
+    // ============================================================
+    let clienteNome = document.getElementById('visClienteNome')?.value || '';
     let clienteTelefone = document.getElementById('visClienteTelefone')?.value || '';
     let clienteEmail = document.getElementById('visClienteEmail')?.value || '';
     let pagamento = document.getElementById('visPagamento')?.value || 'À vista';
+    let observacoes = document.getElementById('visObs')?.value || '';
     
+    // SE NÃO ESTIVER NO MODAL DE VISUALIZAÇÃO, PERGUNTA OS DADOS
     if (!document.getElementById('modalVisualizacaoPedido').classList.contains('open')) {
-        clienteNome = prompt('Nome do cliente:') || 'Cliente não identificado';
-        clienteTelefone = prompt('Telefone do cliente (opcional):') || '';
-        clienteEmail = prompt('Email do cliente (opcional):') || '';
+        clienteNome = prompt('👤 Nome do cliente:') || 'Cliente não identificado';
+        clienteTelefone = prompt('📱 Telefone do cliente (opcional):') || '';
+        clienteEmail = prompt('📧 Email do cliente (opcional):') || '';
     }
     
-    mostrarSpinner('Criando pedido...');
+    // 🔒 BLOQUEIA O BOTÃO E MOSTRA LOADING
+    window._processandoPedidoManual = true;
+    
+    // Encontra o botão Salvar no modal e desabilita
+    const botoesSalvar = document.querySelectorAll('#modalPedidoManual .btn-success, #modalVisualizacaoPedido .btn-save');
+    botoesSalvar.forEach(btn => {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processando...';
+        btn.style.opacity = '0.6';
+        btn.style.cursor = 'not-allowed';
+    });
+    
+    // Mostra spinner global
+    mostrarSpinner('📦 Criando pedido...');
     
     try {
+        // ============================================================
+        // BUSCA O ÚLTIMO ID
+        // ============================================================
         const responseBusca = await fetch(API_URL);
         const dataBusca = await responseBusca.json();
         const pedidos = dataBusca.pedidos || [];
@@ -5315,12 +6012,24 @@ async function finalizarPedidoManual() {
         });
         const novoId = ultimoId + 1;
         
+        // ============================================================
+        // CALCULA O TOTAL
+        // ============================================================
         const total = carrinhoManual.reduce((sum, item) => sum + (item.preco || 0), 0);
         
+        // ============================================================
+        // RECALCULA PRODUÇÃO
+        // ============================================================
         recalcularProducao();
         
+        // ============================================================
+        // PREPARA OS ITENS DO PEDIDO
+        // ============================================================
         const itensPedido = carrinhoManual.map(item => {
             const isProducao = item.isProducao || false;
+            const nomeExibicao = item.isCustom ? `${item.nome} (personalizado)` : item.nome;
+            const qtdTexto = `${item.quantidade}x ${item.nome}`;
+            
             return {
                 nome: item.isCustom ? `${item.nome} (personalizado)` : item.nome,
                 quantidade: item.quantidade,
@@ -5329,19 +6038,56 @@ async function finalizarPedidoManual() {
                 isCustom: item.isCustom || false,
                 isProducao: isProducao,
                 prazoProducao: isProducao ? (item.prazoProducao || 3) : 0,
+                productId: item.productId || null,
+                qtdTexto: qtdTexto
+            };
+        });
+        
+        // ============================================================
+        // FORMATA OS ITENS PARA A PLANILHA
+        // ============================================================
+        const itensFormatados = itensPedido.map(item => {
+            const qtdPacotes = 1;
+            const tamanhoPacote = item.quantidade;
+            const totalUnidades = item.quantidade;
+            const preco = item.price || 0;
+            const nome = item.nome || 'Produto';
+            const isProducao = item.isProducao || false;
+            
+            let nomeCompleto = nome;
+            if (isProducao && item.prazoProducao > 0) {
+                nomeCompleto = `${nomeCompleto} (Produção ${item.prazoProducao} dias)`;
+            } else if (isProducao) {
+                nomeCompleto = `${nomeCompleto} (Produção)`;
+            }
+            
+            return {
+                nome: nomeCompleto,
+                quantidade: qtdPacotes,
+                pacote_tamanho: tamanhoPacote,
+                totalUnidades: totalUnidades,
+                price: preco,
+                unit_price: item.unit_price || 0,
+                isProducao: isProducao,
+                prazoProducao: item.prazoProducao || 0,
                 productId: item.productId || null
             };
         });
         
+        console.log('📦 Itens formatados:', itensFormatados);
+        
+        // ============================================================
+        // CRIA O PEDIDO NA PLANILHA
+        // ============================================================
         const pedidoData = {
             id: novoId,
-            cliente_nome: clienteNome,
+            cliente_nome: clienteNome || 'Cliente não identificado',
             cliente_email: clienteEmail || 'pedido_manual@embalagens.com',
             cliente_telefone: clienteTelefone || '',
-            itens: itensPedido,
+            itens: itensFormatados,
             total: total,
             endereco_entrega: 'Pedido manual - retirada na loja',
-            observacoes: 'Pedido realizado manualmente pelo gestor. ' + (document.getElementById('visObs')?.value || ''),
+            observacoes: 'Pedido realizado manualmente pelo gestor. ' + (observacoes || ''),
             frete: 'Retirada na Loja',
             frete_valor: 0,
             pagamento: pagamento || 'À vista',
@@ -5366,6 +6112,11 @@ async function finalizarPedidoManual() {
             })
         });
         
+        console.log(`📤 Pedido #${novoId} enviado!`);
+        
+        // ============================================================
+        // DÁ BAIXA NO ESTOQUE (SE FOR PRODUÇÃO, NÃO BAIXA)
+        // ============================================================
         const atualizacoes = {};
         carrinhoManual.forEach(item => {
             const isProducao = item.isProducao || false;
@@ -5376,6 +6127,7 @@ async function finalizarPedidoManual() {
                     atualizacoes[item.productId] = { 
                         estoque: novoEstoque
                     };
+                    console.log(`📦 Baixando estoque: ${item.nome} (${product.estoque} → ${novoEstoque})`);
                 }
             }
         });
@@ -5391,19 +6143,85 @@ async function finalizarPedidoManual() {
                     manter_data_estoque: true
                 })
             });
+            console.log('✅ Estoque atualizado!');
         }
         
+        // ============================================================
+        // ESPERA O PROCESSAMENTO
+        // ============================================================
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        
         esconderSpinner();
-        alert(`✅ Pedido #${novoId} criado com sucesso! Status: Pendente`);
+        
+        // ============================================================
+        // ✅ SUCESSO - ZERA O MODAL COMPLETAMENTE
+        // ============================================================
+        alert(`✅ Pedido #${novoId} criado com sucesso! Status: Pendente\n\nTotal: R$ ${total.toFixed(2)}`);
+        
+        // FECHA OS MODAIS
         fecharModal('modalPedidoManual');
         fecharModal('modalVisualizacaoPedido');
+        
+        // 🔄 RESETA COMPLETAMENTE O CARRINHO
         carrinhoManual = [];
         idCounter = 0;
-        carregarDados();
+        window._processandoPedidoManual = false;
+        
+        // RESETA O HTML DO CARRINHO
+        const carrinhoContainer = document.getElementById('carrinhoManual');
+        if (carrinhoContainer) {
+            carrinhoContainer.innerHTML = `
+                <div style="text-align:center;padding:40px 10px;color:#ccc;font-size:14px;">
+                    <i class="fas fa-plus-circle" style="font-size:36px;display:block;margin-bottom:10px;color:#ddd;"></i>
+                    Clique em um produto para adicionar
+                </div>
+            `;
+        }
+        
+        // RESETA OS TOTAIS
+        document.getElementById('totalManual').textContent = 'R$ 0,00';
+        document.getElementById('totalItensManual').textContent = '0 itens';
+        document.getElementById('totalProdutosEncontrados').textContent = '0 produtos';
+        
+        // RESETA A BUSCA
+        const buscaInput = document.getElementById('buscaProdutoManual');
+        if (buscaInput) {
+            buscaInput.value = '';
+            buscaInput.focus();
+        }
+        
+        // RESETA OBSERVAÇÕES
+        const visObs = document.getElementById('visObs');
+        if (visObs) visObs.value = '';
+        
+        // RECARREGA OS DADOS PARA ATUALIZAR ESTOQUE
+        await carregarDados();
+        
+        // REABILITA OS BOTÕES (caso estejam desabilitados)
+        const botoesSalvar2 = document.querySelectorAll('#modalPedidoManual .btn-success, #modalVisualizacaoPedido .btn-save');
+        botoesSalvar2.forEach(btn => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-save"></i> Salvar Pedido';
+            btn.style.opacity = '1';
+            btn.style.cursor = 'pointer';
+        });
+        
+        mostrarNotificacao(`✅ Pedido #${novoId} criado com sucesso!`, 'success');
         
     } catch (error) {
-        console.error('Erro ao criar pedido manual:', error);
+        console.error('❌ Erro ao criar pedido manual:', error);
         esconderSpinner();
+        
+        // REABILITA OS BOTÕES
+        const botoesSalvar3 = document.querySelectorAll('#modalPedidoManual .btn-success, #modalVisualizacaoPedido .btn-save');
+        botoesSalvar3.forEach(btn => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-save"></i> Salvar Pedido';
+            btn.style.opacity = '1';
+            btn.style.cursor = 'pointer';
+        });
+        
+        window._processandoPedidoManual = false;
         alert('⚠️ Erro ao criar pedido. Tente novamente.');
     }
 }
