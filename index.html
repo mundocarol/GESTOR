@@ -1936,22 +1936,27 @@
     </div>
 </div>
 
-<!-- MODAL STATUS -->
+<!-- MODAL STATUS - COM CAMPO RASTREIO -->
 <div class="modal-overlay" id="modalStatus">
-    <div class="modal" style="max-width:400px;">
+    <div class="modal" style="max-width:450px;">
         <div class="modal-header">
-            <h2>Atualizar Status</h2>
+            <h2>Atualizar Status do Pedido</h2>
             <button class="modal-close" onclick="fecharModal('modalStatus')">&times;</button>
         </div>
         <div class="form-group">
             <label>Novo Status</label>
-            <select id="status_pedido" class="form-control">
+            <select id="status_pedido" class="form-control" onchange="toggleRastreio()">
                 <option value="Pendente">⏳ Pendente</option>
                 <option value="Em andamento">🔄 Em andamento</option>
                 <option value="Enviado">📦 Enviado</option>
                 <option value="Entregue">✅ Entregue</option>
                 <option value="Cancelado">❌ Cancelado</option>
             </select>
+        </div>
+        <div class="form-group" id="campoRastreio" style="display:none;">
+            <label><i class="fas fa-truck"></i> Código de Rastreio</label>
+            <input type="text" id="codigo_rastreio" placeholder="Ex: BR123456789AR" style="width:100%;padding:8px 12px;border:2px solid #ddd;border-radius:6px;font-size:14px;text-transform:uppercase;">
+            <small style="color:#888;font-size:11px;">Digite o código de rastreio dos Correios ou transportadora</small>
         </div>
         <div class="form-actions">
             <button class="btn-cancel" onclick="fecharModal('modalStatus')">Cancelar</button>
@@ -2107,7 +2112,7 @@
 <div id="printArea"></div>
 
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbzgS8t9-G11EQU1J5prf2njyxB5kFqIYc9EuUT77d3rihWzVQrGpKNRKxYTGafZUtMtHw/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyUs5x6HG9tSJsVJBkQ98VdmlOJ56ZiWcbeTJbUur1I9yWvjEBPiBiFEEWO7kLjxb70nA/exec';
 const SENHA_GESTOR = 'Cal@562938';
 
 let dados = {
@@ -2355,7 +2360,7 @@ function deletarProduto(id) {
 }
 
 // ============================================================
-// EDITAR PEDIDO - CORRIGIDO COM A MESMA LÓGICA DO CUPOM
+// EDITAR PEDIDO - CORRIGIDO (mostra 1x50 un corretamente)
 // ============================================================
 async function editarPedido(id) {
     const pedido = dados.pedidos.find(p => parseInt(p.id_pedido) === parseInt(id));
@@ -2378,21 +2383,32 @@ async function editarPedido(id) {
         let itens = [];
         let textoItens = pedido.itens || '';
         
-        console.log('📝 Processando itens para edição com a mesma lógica do cupom:', textoItens);
+        console.log('📝 Processando itens para edição:', textoItens);
         
         // ============================================================
-        // 🔧 CORREÇÃO: USA A MESMA LÓGICA DO CUPOM
+        // 🔧 EXTRAI OS ITENS DO FORMATO DA PLANILHA
+        // Exemplo: "Caixa 30x20x10 0305 Branca Triplex 350g *dsm Tampa Papel triplex Cod - 1476 (Produção 7 dias) (1x 50 un) - R$ 281.15"
         // ============================================================
-        if (typeof textoItens === 'string' && textoItens.includes(' | ')) {
-            const partes = textoItens.split(' | ');
+        if (typeof textoItens === 'string') {
+            let partes = [];
+            if (textoItens.includes(' | ')) {
+                partes = textoItens.split(' | ');
+            } else if (textoItens.includes('|')) {
+                partes = textoItens.split('|');
+            } else {
+                partes = [textoItens];
+            }
+            
             console.log('📝 Partes encontradas:', partes);
             
             partes.forEach(part => {
+                if (!part.trim()) return;
+                
+                let nomeLimpo = part.trim();
                 let isProducao = false;
                 let prazoProducao = 0;
-                let nomeLimpo = part;
                 
-                // Verifica se tem "Produção" no texto
+                // Verifica se tem "Produção"
                 const partLower = part.toLowerCase();
                 if (partLower.includes('produção') || partLower.includes('producao')) {
                     isProducao = true;
@@ -2406,69 +2422,80 @@ async function editarPedido(id) {
                     nomeLimpo = nomeLimpo.replace(/\(Produção\)/i, '');
                 }
                 
-                // Remove "Disponível" se tiver
                 nomeLimpo = nomeLimpo.replace(/\(Disponível\)/i, '');
-                nomeLimpo = nomeLimpo.replace(/\(\s*\)/g, '');
                 nomeLimpo = nomeLimpo.trim();
+                
+                // ============================================================
+                // 🔧 EXTRAI A QUANTIDADE E O PREÇO
+                // Exemplo: "(1x 50 un) - R$ 281.15"
+                // ============================================================
+                let qtdPacotes = 1;
+                let tamanhoPacote = 1;
+                let totalUnidades = 1;
+                let preco = 0;
+                let nome = nomeLimpo;
+                
+                // Tenta extrair no formato (1x 50 un) - R$ 281.15
+                const matchPacote = nomeLimpo.match(/\((\d+)x\s*(\d+)\s*un\)\s*-\s*R\$\s*([\d,.]+)/);
+                if (matchPacote) {
+                    qtdPacotes = parseInt(matchPacote[1]) || 1;
+                    tamanhoPacote = parseInt(matchPacote[2]) || 1;
+                    totalUnidades = qtdPacotes * tamanhoPacote;
+                    preco = parseFloat(matchPacote[3].replace(',', '.')) || 0;
+                    
+                    nome = nomeLimpo.replace(/\((\d+)x\s*(\d+)\s*un\)\s*-\s*R\$\s*([\d,.]+)/, '');
+                    nome = nome.replace(/\(Disponível\)/i, '');
+                    nome = nome.trim();
+                    
+                    console.log(`✅ Item encontrado: ${nome} | ${qtdPacotes}x ${tamanhoPacote} un | R$ ${preco.toFixed(2)}`);
+                } else {
+                    // Tenta extrair no formato (50 un) - R$ 281.15
+                    const matchUnidade = nomeLimpo.match(/\((\d+)\s*un\)\s*-\s*R\$\s*([\d,.]+)/);
+                    if (matchUnidade) {
+                        totalUnidades = parseInt(matchUnidade[1]) || 1;
+                        qtdPacotes = 1;
+                        tamanhoPacote = totalUnidades;
+                        preco = parseFloat(matchUnidade[2].replace(',', '.')) || 0;
+                        
+                        nome = nomeLimpo.replace(/\((\d+)\s*un\)\s*-\s*R\$\s*([\d,.]+)/, '');
+                        nome = nome.replace(/\(Disponível\)/i, '');
+                        nome = nome.trim();
+                    } else {
+                        // Tenta extrair apenas o preço
+                        const matchPreco = nomeLimpo.match(/R\$\s*([\d,.]+)/);
+                        if (matchPreco) {
+                            preco = parseFloat(matchPreco[1].replace(',', '.')) || 0;
+                            nome = nomeLimpo.replace(/-\s*R\$\s*([\d,.]+)/, '');
+                            nome = nome.replace(/\(Disponível\)/i, '');
+                            nome = nome.trim();
+                        }
+                    }
+                }
+                
+                nome = nome.replace(/\(personalizado\)/i, '');
+                nome = nome.replace(/[🔄🔨✅📦💰]/g, '');
+                nome = nome.trim();
+                
+                if (!nome) nome = 'Produto';
                 
                 if (prazoProducao > maiorPrazoProducao) {
                     maiorPrazoProducao = prazoProducao;
                 }
                 
-                // EXTRAI O PACOTE E O PREÇO
-                const matchPacote = nomeLimpo.match(/^(.+?)\s*\((\d+)x\s*(\d+)\s*un\)\s*-\s*R\$\s*([\d,.]+)/);
-                
-                if (matchPacote) {
-                    const nome = matchPacote[1].trim();
-                    const qtdPacotes = parseInt(matchPacote[2]) || 1;
-                    const tamanhoPacote = parseInt(matchPacote[3]) || 1;
-                    const preco = parseFloat(matchPacote[4].replace(',', '.')) || 0;
-                    const totalUnidades = qtdPacotes * tamanhoPacote;
-                    
-                    let nomeFinal = nome;
-                    nomeFinal = nomeFinal.replace(/\(Produção\s*\d*\s*dias?\)/i, '');
-                    nomeFinal = nomeFinal.replace(/\(Produção\)/i, '');
-                    nomeFinal = nomeFinal.trim();
-                    if (!nomeFinal) nomeFinal = nome;
-                    
-                    itens.push({
-                        nome: nomeFinal,
-                        quantidade: qtdPacotes,
-                        pacote_tamanho: tamanhoPacote,
-                        totalUnidades: totalUnidades,
-                        price: preco,
-                        isProducao: isProducao,
-                        prazoProducao: prazoProducao
-                    });
-                } else {
-                    // FALLBACK
-                    const match2 = nomeLimpo.match(/^(.+?)\s*\((\d+)\s*un\)\s*-\s*R\$\s*([\d,.]+)/);
-                    if (match2) {
-                        const nome = match2[1].trim();
-                        const totalUnidades = parseInt(match2[2]) || 1;
-                        const preco = parseFloat(match2[3].replace(',', '.')) || 0;
-                        
-                        let nomeFinal = nome;
-                        nomeFinal = nomeFinal.replace(/\(Produção\s*\d*\s*dias?\)/i, '');
-                        nomeFinal = nomeFinal.replace(/\(Produção\)/i, '');
-                        nomeFinal = nomeFinal.trim();
-                        if (!nomeFinal) nomeFinal = nome;
-                        
-                        itens.push({
-                            nome: nomeFinal,
-                            quantidade: 1,
-                            pacote_tamanho: totalUnidades,
-                            totalUnidades: totalUnidades,
-                            price: preco,
-                            isProducao: isProducao,
-                            prazoProducao: prazoProducao
-                        });
-                    }
-                }
+                itens.push({
+                    nome: nome,
+                    quantidade: qtdPacotes,
+                    pacote_tamanho: tamanhoPacote,
+                    totalUnidades: totalUnidades,
+                    price: preco,
+                    isProducao: isProducao,
+                    prazoProducao: prazoProducao,
+                    textoOriginal: part.trim()
+                });
             });
         }
         
-        // Se não encontrou itens, cria um fallback
+        // FALLBACK: Se não encontrou itens
         if (itens.length === 0 && textoItens) {
             const matchPreco = textoItens.match(/R\$\s*([\d,.]+)/);
             const preco = matchPreco ? parseFloat(matchPreco[1].replace(',', '.')) : 0;
@@ -2499,10 +2526,10 @@ async function editarPedido(id) {
             }];
         }
         
-        console.log('📦 Itens processados para edição:', itens);
+        console.log('📦 Itens processados final:', itens);
         
         // ============================================================
-        // GERA HTML DOS ITENS COM A MESMA LÓGICA DO CUPOM
+        // 🔧 GERA O HTML COM A QUANTIDADE CORRETA
         // ============================================================
         itens.forEach((item, index) => {
             const preco = parseFloat(item.price || 0);
@@ -2517,7 +2544,7 @@ async function editarPedido(id) {
             const prazoProducao = item.prazoProducao || 0;
             
             // ============================================================
-            // 🔧 CORREÇÃO: STATUS CORRETO IGUAL AO CUPOM
+            // 🔧 FORMATO CORRETO: 1x50 un (NÃO 1x1 un)
             // ============================================================
             let statusEstoque = '';
             if (isProducao && prazoProducao > 0) {
@@ -2529,6 +2556,7 @@ async function editarPedido(id) {
             }
             
             const nome = String(item.nome || 'Produto').trim();
+            // 🔧 EXIBE A QUANTIDADE CORRETA: 1x50 un
             const qtdTexto = `${qtdPacotes}x ${tamanhoPacote} un (${totalUnidades} un)`;
             
             itensHtml += `
@@ -2650,6 +2678,8 @@ async function editarPedido(id) {
     document.body.appendChild(modal);
 }
 
+
+
 function fecharModalEditar() {
     const modal = document.getElementById('modalEditarPedido');
     if (modal) modal.remove();
@@ -2697,10 +2727,17 @@ async function salvarEdicaoPedido(id) {
 }
 
 // ============================================================
-// ATUALIZAR STATUS
+// ATUALIZAR STATUS - VERSÃO QUE USA A NOVA AÇÃO DO APP SCRIPT
 // ============================================================
 async function atualizarStatus() {
     const novoStatus = document.getElementById('status_pedido').value;
+    const codigoRastreio = document.getElementById('codigo_rastreio').value.trim().toUpperCase();
+    
+    const pedido = dados.pedidos.find(p => parseInt(p.id_pedido) === parseInt(pedidoEditando));
+    if (!pedido) {
+        alert('Pedido não encontrado!');
+        return;
+    }
     
     if (novoStatus === 'Cancelado') {
         fecharModal('modalStatus');
@@ -2711,28 +2748,149 @@ async function atualizarStatus() {
     mostrarSpinner('Atualizando status...');
     
     try {
+        // ============================================================
+        // 1. ATUALIZA O STATUS
+        // ============================================================
+        console.log('📤 Atualizando status para:', novoStatus);
+        
         await fetch(API_URL, {
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 acao: 'atualizar_status_pedido',
-                id_pedido: pedidoEditando,
+                id_pedido: parseInt(pedidoEditando),
                 status: novoStatus
             })
         });
-
+        
+        console.log('✅ Status enviado!');
+        
+        // ============================================================
+        // 2. ATUALIZA AS OBSERVAÇÕES (se tiver rastreio)
+        // ============================================================
+        if (codigoRastreio && novoStatus === 'Enviado') {
+            console.log('📤 Salvando rastreio:', codigoRastreio);
+            
+            // Pega as observações atuais
+            let configAtual = pedido.observacoes || '';
+            configAtual = configAtual.replace(/\s*\|\s*Rastreio:\s*[A-Z0-9]+/i, '');
+            
+            let configFinal = configAtual.trim();
+            if (configFinal) {
+                configFinal += ` | Rastreio: ${codigoRastreio}`;
+            } else {
+                configFinal = `Rastreio: ${codigoRastreio}`;
+            }
+            
+            console.log('📝 Configurações finais:', configFinal);
+            
+            // ============================================================
+            // 🔧 USA A NOVA AÇÃO DO APP SCRIPT
+            // ============================================================
+            await fetch(API_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    acao: 'atualizar_observacoes_pedido',
+                    id_pedido: parseInt(pedidoEditando),
+                    observacoes: configFinal
+                })
+            });
+            
+            console.log('✅ Observações enviadas!');
+            
+            // Atualiza na memória
+            pedido.observacoes = configFinal;
+        }
+        
+        // ============================================================
+        // 3. ESPERA O PROCESSAMENTO
+        // ============================================================
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        
         esconderSpinner();
-        alert('✅ Status atualizado com sucesso!');
+        
+        // ============================================================
+        // 4. ATUALIZA NA MEMÓRIA E RECARREGA
+        // ============================================================
+        pedido.status = novoStatus;
+        
+        const index = dados.pedidos.findIndex(p => parseInt(p.id_pedido) === parseInt(pedidoEditando));
+        if (index !== -1) {
+            dados.pedidos[index] = pedido;
+        }
+        
+        await carregarDados();
+        
+        const pedidoAtualizado = dados.pedidos.find(p => parseInt(p.id_pedido) === parseInt(pedidoEditando));
+        const rastreioSalvo = pedidoAtualizado ? extrairCodigoRastreio(pedidoAtualizado.observacoes || '') : '';
+        
+        if (rastreioSalvo) {
+            alert(`✅ Pedido #${pedidoEditando} atualizado!\n\n📦 Rastreio salvo: ${rastreioSalvo}\n📝 Status: ${novoStatus}`);
+        } else {
+            alert(`✅ Pedido #${pedidoEditando} atualizado para ${novoStatus}.`);
+        }
+        
         fecharModal('modalStatus');
-        carregarDadosParcial();
+        renderizarPendentes();
+        renderizarTodosPedidos();
 
     } catch (error) {
-        console.error('Erro ao atualizar status:', error);
+        console.error('❌ Erro:', error);
         esconderSpinner();
-        alert('⚠️ Erro ao atualizar status. Verifique sua conexão.');
+        alert('⚠️ Erro ao atualizar status. Tente novamente.');
     }
 }
+
+
+
+// ============================================================
+// EXTRAIR CÓDIGO DE RASTREIO DAS OBSERVAÇÕES
+// ============================================================
+function extrairCodigoRastreio(observacoes) {
+    if (!observacoes) return '';
+    const match = observacoes.match(/\|\s*Rastreio:\s*([A-Z0-9]+)/i);
+    return match ? match[1] : '';
+}
+
+
+// ============================================================
+// TOGGLE CAMPO RASTREIO
+// ============================================================
+function toggleRastreio() {
+    const status = document.getElementById('status_pedido').value;
+    const campoRastreio = document.getElementById('campoRastreio');
+    
+    if (status === 'Enviado') {
+        campoRastreio.style.display = 'block';
+        // Se tiver um código já salvo, preenche
+        if (pedidoEditando) {
+            const pedido = dados.pedidos.find(p => parseInt(p.id_pedido) === parseInt(pedidoEditando));
+            if (pedido) {
+                const codigoAtual = extrairCodigoRastreio(pedido.observacoes || '');
+                if (codigoAtual) {
+                    document.getElementById('codigo_rastreio').value = codigoAtual;
+                }
+            }
+        }
+    } else {
+        campoRastreio.style.display = 'none';
+        document.getElementById('codigo_rastreio').value = '';
+    }
+}
+
+
+// ============================================================
+// EXTRAIR CÓDIGO DE RASTREIO DAS OBSERVAÇÕES
+// ============================================================
+function extrairCodigoRastreio(observacoes) {
+    if (!observacoes) return '';
+    const match = observacoes.match(/\|\s*Rastreio:\s*([A-Z0-9]+)/i);
+    return match ? match[1] : '';
+}
+
 
 // ============================================================
 // FUNÇÃO PARA FINALIZAR PEDIDO VIA CHECKOUT
@@ -4360,9 +4518,31 @@ async function salvarProduto(event) {
     }
 }
 
+// ============================================================
+// ABRIR MODAL STATUS - COM RASTREIO
+// ============================================================
 function abrirModalStatus(id, statusAtual) {
     pedidoEditando = id;
     document.getElementById('status_pedido').value = statusAtual || 'Pendente';
+    
+    // Limpa o campo de rastreio
+    document.getElementById('codigo_rastreio').value = '';
+    document.getElementById('campoRastreio').style.display = 'none';
+    
+    // Se já tiver rastreio salvo, preenche
+    const pedido = dados.pedidos.find(p => parseInt(p.id_pedido) === parseInt(id));
+    if (pedido) {
+        const codigoAtual = extrairCodigoRastreio(pedido.observacoes || '');
+        if (codigoAtual) {
+            document.getElementById('codigo_rastreio').value = codigoAtual;
+        }
+    }
+    
+    // Se o status atual for "Enviado", mostra o campo
+    if (statusAtual === 'Enviado') {
+        document.getElementById('campoRastreio').style.display = 'block';
+    }
+    
     document.getElementById('modalStatus').classList.add('open');
 }
 
